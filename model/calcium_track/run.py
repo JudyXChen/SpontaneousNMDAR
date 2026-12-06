@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -18,6 +19,8 @@ def main():
     parser.add_argument('run_directory', type=Path)
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--inputs', type=Path, required=True)
+    parser.add_argument('--keep-viz', action='store_true',
+                        help='keep full viz_data (about 2.5 GB per 100 ms run); default deletes it after export')
     args = parser.parse_args()
     run = args.run_directory.resolve()
     inputs = args.inputs.resolve()
@@ -60,6 +63,11 @@ def main():
             subprocess.run([sys.executable, '-B', str(ANALYSIS / 'export_clean_viz.py'),
                             str(run), '--seed', str(args.seed)], stdout=log,
                            stderr=subprocess.STDOUT, check=True)
+        if not args.keep_viz:
+            # Analysis, audit and the clean export have read every frame; blender_ca_only/frames
+            # keeps free Ca_A/Ca_B positions for each frame.
+            shutil.rmtree(run / 'viz_data')
+            status['viz_data'] = 'deleted after export; positions of free Ca_A/Ca_B are in blender_ca_only/frames'
         status['state'] = 'complete'
     except BaseException as error:
         status['state'] = 'failed'

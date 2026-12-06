@@ -12,6 +12,13 @@ def inputs_for(run):
     return run  # Historical layout, before the approved migration.
 
 
+def position_frames(run, seed):
+    """Folder of Scene.ascii.*.dat frames: full viz_data if kept, else the clean free Ca_A/Ca_B frames."""
+    run = Path(run)
+    full = run / f'viz_data/seed_{seed:05d}'
+    return full if any(full.glob('Scene.ascii.*.dat')) else run / 'blender_ca_only/frames'
+
+
 def verify_inputs(inputs):
     for name, expected in json.loads((inputs / 'input_hashes.json').read_text()).items():
         actual = hashlib.sha256((inputs / name).read_bytes()).hexdigest()

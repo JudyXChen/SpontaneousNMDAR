@@ -7,7 +7,7 @@ import argparse
 import ast
 import json
 from pathlib import Path
-from paths import inputs_for, verify_inputs, repository
+from paths import inputs_for, position_frames, verify_inputs, repository
 import sys
 import numpy as np
 import matplotlib.pyplot as plt
@@ -39,7 +39,7 @@ def plot(run, seed):
     frame = int(np.argmax(joint))
     iteration = frame * config['viz_every_n_timesteps']
     time_ms = iteration * config['time_step_s'] * 1000
-    path = next(p for p in (run / f'viz_data/seed_{seed:05d}').glob('Scene.ascii.*.dat')
+    path = next(p for p in position_frames(run, seed).glob('Scene.ascii.*.dat')
                 if int(p.name.split('.')[-2]) == iteration)
     points = {tag: [] for tag in 'AB'}
     for line in path.read_text().splitlines():

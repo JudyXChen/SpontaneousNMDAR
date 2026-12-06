@@ -42,7 +42,8 @@ def main():
             def run_seed(seed):
                 run = output / f'seed_{seed:05d}'
                 completed = subprocess.run([sys.executable, '-B', str(inputs / 'run.py'), str(run),
-                    '--inputs', str(inputs), '--seed', str(seed)], stdout=log, stderr=subprocess.STDOUT)
+                    '--inputs', str(inputs), '--seed', str(seed),
+                    *(['--keep-viz'] if plan.get('keep_viz_data') else [])], stdout=log, stderr=subprocess.STDOUT)
                 with lock:
                     status['seeds'][str(seed)] = dict(returncode=completed.returncode,
                         state=json.loads((run / 'status.json').read_text())['state'] if (run / 'status.json').exists() else 'failed')

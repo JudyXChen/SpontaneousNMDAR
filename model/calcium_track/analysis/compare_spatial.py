@@ -13,7 +13,7 @@ import argparse
 import csv
 import json
 from pathlib import Path
-from paths import inputs_for, verify_inputs, repository
+from paths import inputs_for, verify_inputs, repository, position_frames
 import sys
 import numpy as np
 import matplotlib.pyplot as plt
@@ -42,7 +42,7 @@ def summarize(run):
     axis = centers[1]-centers[0]; axis /= np.linalg.norm(axis)
     rows = []
     seed = json.loads((run/'status.json').read_text())['seed']
-    frames = sorted((run/f'viz_data/seed_{seed:05d}').glob('Scene.ascii.*.dat'))
+    frames = sorted(position_frames(run, seed).glob('Scene.ascii.*.dat'))
     for path in frames:
         iteration = int(path.name.split('.')[-2])
         if iteration % 1000:
