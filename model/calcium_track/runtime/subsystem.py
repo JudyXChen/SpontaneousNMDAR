@@ -30,7 +30,7 @@ for surface in (PSD, Surface_cube, Ions_mushroom, Cylinder_reflective, Cylinder_
 subsystem.add_reaction_rule(rxn_SERCA_leak)
 subsystem.load_bngl_molecule_types_and_reaction_rules(str(ROOT / 'model.bngl'), shared.parameter_overrides)
 diffusion = json.loads((ROOT / 'diffusion.json').read_text())
-if CONFIG['immobile_buffer'] == 'cytosol':
+if CONFIG['immobile_buffer'] != 'membrane':
     diffusion['Bf'] = diffusion['CaBf'] = ['diffusion_constant_3d', 0]
 for carrier in CARRIERS:
     for tag in 'AB':

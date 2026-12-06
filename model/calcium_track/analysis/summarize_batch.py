@@ -13,7 +13,10 @@ import matplotlib.pyplot as plt
 from paths import repository
 
 sys.path.insert(0, str(repository() / 'scripts'))
-import plot_style as style
+try:
+    import plot_style as style  # scripts/ is local only; without it, figures are skipped
+except ImportError:
+    style = None
 
 
 def summarize(batch, seed1=None):
@@ -48,6 +51,9 @@ def summarize(batch, seed1=None):
         interpretation='Five-seed exploratory comparison; zero-response runs retained. Sampled conducting time is approximate.',
         controls='Same corrected 200 nm condition; only random seed varies. This also resamples initial receptor positions within each patch.')
     (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
+    if style is None:
+        print('plot_style not found (scripts/ is local only); summary written without figures')
+        return report
     style.apply_style()
     colors = {'A':'#E52B88', 'B':'#169B46'}
     fig, ax = style.figure()

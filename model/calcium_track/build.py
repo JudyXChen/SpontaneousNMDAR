@@ -12,11 +12,19 @@ ROOT = Path(__file__).resolve().parent
 CHEMISTRY = ROOT / 'chemistry'
 ANALYSIS = ROOT / 'analysis'
 DEFAULT_CONDITION = ROOT / 'conditions/2_cluster_100nm.json'
-# Bartol et al. 2015: calibrated immobile calcium-binding protein, in the cytoplasm.
-CYTOSOLIC_BUFFER = (('    Ca2@IN + Bf <-> CaBf k_Ca_Bf_f, k_Ca_Bf_r', '    Ca2 + Bf <-> CaBf k_Ca_Bf_f, k_Ca_Bf_r'),
-                    ('    k_Ca_Bf_f 1e6', '    k_Ca_Bf_f 2.47e8'), ('    k_Ca_Bf_r 2\n', '    k_Ca_Bf_r 524\n'),
-                    ('    Bf_IC 4791', '    Bf_IC 78.7e-6'))
-IMMOBILE_BUFFERS = ('membrane', 'cytosol')
+# Immobile buffers: 'membrane' (surface Bf in background.bngl) or a cytosolic set from
+# model/shared/immobile_buffers.json (shared with calcium_total), e.g. 'cytosol' = Bartol et al. 2015.
+CYTOSOLIC_BUFFERS = {k: v for k, v in json.loads((ROOT.parent / 'shared/immobile_buffers.json').read_text()).items()
+                     if not k.startswith('_')}
+IMMOBILE_BUFFERS = ('membrane',) + tuple(CYTOSOLIC_BUFFERS)
+
+
+def cytosolic_buffer_edits(name):
+    b = CYTOSOLIC_BUFFERS[name]
+    return (('    Ca2@IN + Bf <-> CaBf k_Ca_Bf_f, k_Ca_Bf_r', '    Ca2 + Bf <-> CaBf k_Ca_Bf_f, k_Ca_Bf_r'),
+            ('    k_Ca_Bf_f 1e6\n', f"    k_Ca_Bf_f {b['kon_per_M_per_s']:g}\n"),
+            ('    k_Ca_Bf_r 2\n', f"    k_Ca_Bf_r {b['koff_per_s']:g}\n"),
+            ('    Bf_IC 4791\n', f"    Bf_IC {b['concentration_M']:g}\n"))
 sys.path.insert(0, str(CHEMISTRY))
 from calcium_labels import expand_background
 from geometry_checks import check_placement
@@ -53,8 +61,8 @@ def validate(config):
 
 def render(config):
     source = (CHEMISTRY / 'background.bngl').read_text()
-    if config['immobile_buffer'] == 'cytosol':
-        for old, new in CYTOSOLIC_BUFFER:
+    if config['immobile_buffer'] != 'membrane':
+        for old, new in cytosolic_buffer_edits(config['immobile_buffer']):
             assert source.count(old) == 1, old
             source = source.replace(old, new)
     text = expand_background(source)

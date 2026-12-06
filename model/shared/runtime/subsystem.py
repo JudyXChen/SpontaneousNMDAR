@@ -78,6 +78,10 @@ subsystem.load_bngl_molecule_types_and_reaction_rules(os.path.join(MODEL_PATH, '
 from channels import add_channel_rules, channel_species
 
 BACKGROUND_DIFFUSION = {'Ca2': ['diffusion_constant_3d', 2.2e-06], 'Bm': ['diffusion_constant_3d', 2e-07], 'CaBm': ['diffusion_constant_3d', 2e-07], 'Bf': ['diffusion_constant_2d', 0], 'CaBf': ['diffusion_constant_2d', 0], 'PMCA': ['diffusion_constant_2d', 0], 'PMCA1': ['diffusion_constant_2d', 0], 'NCX': ['diffusion_constant_2d', 0], 'NCX1': ['diffusion_constant_2d', 0], 'SERCAx': ['diffusion_constant_2d', 0], 'SERCAx1': ['diffusion_constant_2d', 0], 'SERCAx2': ['diffusion_constant_2d', 0], 'SERCAy': ['diffusion_constant_2d', 0], 'SERCAy1': ['diffusion_constant_2d', 0], 'SERCAy2': ['diffusion_constant_2d', 0], 'AMPAR_0': ['diffusion_constant_2d', 0], 'AMPAR_1': ['diffusion_constant_2d', 0], 'AMPAR_2': ['diffusion_constant_2d', 0], 'AMPAR_3': ['diffusion_constant_2d', 0], 'AMPAR_4': ['diffusion_constant_2d', 0], 'AMPAR_5': ['diffusion_constant_2d', 0], 'AMPAR': ['diffusion_constant_2d', 0], 'glu': ['diffusion_constant_3d', 2.2e-06], 'Ca2_ER': ['diffusion_constant_3d', 2.2e-06], 'RyR_C': ['diffusion_constant_2d', 0], 'RyR_O': ['diffusion_constant_2d', 0], 'RyR_CI': ['diffusion_constant_2d', 0], 'RyR_OI': ['diffusion_constant_2d', 0], 'IP3R': ['diffusion_constant_2d', 0], 'IP3': ['diffusion_constant_3d', 2.8e-06], 'mGlur': ['diffusion_constant_2d', 0], 'mGlur_Glu': ['diffusion_constant_2d', 0], 'mGlur_Glu_Glu': ['diffusion_constant_2d', 0], 'PLC': ['diffusion_constant_2d', 0], 'PLC_Ca': ['diffusion_constant_2d', 0], 'PLC_Ca_PIP2': ['diffusion_constant_2d', 0]}
+from condition import CONFIG
+if CONFIG.get('immobile_buffer', 'membrane') != 'membrane':
+    # Cytosolic immobile buffer: a volume molecule that does not diffuse.
+    BACKGROUND_DIFFUSION['Bf'] = BACKGROUND_DIFFUSION['CaBf'] = ['diffusion_constant_3d', 0]
 for name, (attribute, value) in BACKGROUND_DIFFUSION.items():
     molecule = subsystem.find_elementary_molecule_type(name)
     if molecule is None:

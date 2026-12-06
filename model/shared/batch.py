@@ -11,7 +11,7 @@ import sys
 import time
 import tempfile
 
-from build import COMMON, MODEL_ROOT, load_condition, materialize
+from build import COMMON, MODEL_ROOT, load_condition, materialize, smoke_timeline, suite_cases
 from validate_run import validate_run
 
 ROOT = MODEL_ROOT.parent
@@ -34,7 +34,9 @@ def write_json(path, value):
 def main(condition=None):
     parser = argparse.ArgumentParser(description=__doc__)
     if condition is None:
-        parser.add_argument('--suite', required=True, choices=('spont_1_vs_2', 'spont_distance'))
+        parser.add_argument('--suite', choices=('spont_1_vs_2', 'spont_distance'))
+        parser.add_argument('--suite-file', type=Path, help='suite JSON, e.g. model/calcium_total/spont_cytosol.json')
+        parser.add_argument('--case', action='append', help='FAMILY/CASE from --suite-file; repeatable')
     parser.add_argument('--seeds', nargs='+', type=int, help='default: seed 1 for experiment 2; seeds 1-4 for sweeps')
     parser.add_argument('--jobs', type=int, default=3, help='concurrent simulations (default: 3)')
     parser.add_argument('--smoke', action='store_true', help='compress timeline to 0.1 ms baseline + 0.1 ms response')
@@ -43,14 +45,26 @@ def main(condition=None):
     parser.add_argument('--input-root', type=Path, help='snapshot parent; default: model/shared/snapshots')
     parser.add_argument('--output', type=Path, help='new, nonexisting output directory')
     args = parser.parse_args()
-    suite = args.suite if condition is None else 'single_condition'
-    seeds = args.seeds if args.seeds is not None else ([1] if suite in ('spont_1_vs_2', 'single_condition') else [1, 2, 3, 4])
+    suite_file = getattr(args, 'suite_file', None)
+    if condition is None and (args.suite is None) == (suite_file is None):
+        parser.error('give exactly one of --suite or --suite-file')
+    if suite_file and not args.case:
+        parser.error('--suite-file needs at least one --case')
+    suite = args.suite or (suite_file and suite_file.stem) if condition is None else 'single_condition'
+    seeds = args.seeds if args.seeds is not None else ([1] if suite_file or suite in ('spont_1_vs_2', 'single_condition') else [1, 2, 3, 4])
     if args.jobs < 1 or args.jobs > 64:
         parser.error('--jobs must be between 1 and 64')
     if len(set(seeds)) != len(seeds) or any(s < 1 or s > 2147483647 for s in seeds):
         parser.error('seeds must be unique positive integers <= 2147483647')
-    leaves = [condition] if condition is not None else suite_leaves(suite)
-    configs = [load_condition(leaf, smoke=args.smoke) for leaf in leaves]
+    if suite_file:
+        cases = suite_cases(suite_file)
+        unknown = [c for c in args.case if c not in cases]
+        if unknown:
+            parser.error('unknown case(s): ' + ', '.join(unknown) + '; known: ' + ', '.join(cases))
+        configs = [smoke_timeline(cases[c]) if args.smoke else cases[c] for c in args.case]
+    else:
+        leaves = [condition] if condition is not None else suite_leaves(suite)
+        configs = [load_condition(leaf, smoke=args.smoke) for leaf in leaves]
     print(f'Suite: {suite}; {len(configs)} conditions; seeds {seeds}; workers {args.jobs}', flush=True)
     for config in configs:
         print(f"  {config['condition']}: {config['duration_s'] * 1000:g} ms; "

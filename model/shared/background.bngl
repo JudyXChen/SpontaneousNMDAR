@@ -349,7 +349,7 @@ begin reaction rules
     RyR_CI <-> RyR_OI alpha, beta
     RyR_CI(i~0) -> RyR_C(i~0) gamma
     RyR_C(i~1) <-> RyR_CI(i~1) delta1, gamma
-    RyR_C(i~2) <-> RyR_CI(i~1) delta1, gamma
+    RyR_C(i~2) <-> RyR_CI(i~2) delta1, gamma
     RyR_C(i~3) <-> RyR_CI(i~3) delta1, gamma
     RyR_C(i~4) <-> RyR_CI(i~4) delta1, gamma
     RyR_OI(i~0) -> RyR_O(i~0) gamma

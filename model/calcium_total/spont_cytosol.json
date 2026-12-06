@@ -1,0 +1,22 @@
+{
+  "description": "Constant voltage (-67 mV, 1 mM Mg), immobile cytosolic buffer at two affinities, 100 ms, glutamate at t = 0. Expanded by model/shared/build.py; run with run/run_spont_cytosol.sh.",
+  "channels": "spont/channels.json",
+  "parameters": {"time_step_s": 1e-07, "duration_s": 0.1, "waveform_start_s": 0.0, "vgcc_populations": {"sVGCC": 1.0}},
+  "release_time_s": 0.0,
+  "glutamate_z_um": 1.655,
+  "buffers": {"spont_cytosol": "cytosol", "spont_cytosol_low": "cytosol_low"},
+  "patches": {
+    "1x10":      {"receptors": 10, "walls": [[1681, 1686, 1688]]},
+    "1x20":      {"receptors": 20, "walls": [[1681, 1686, 1688, 1690, 1696, 1719]]},
+    "2x10_50nm": {"receptors": 10, "distance_nm": 50,  "walls": [[1681, 1686, 1688], [1689, 1690, 1698]]},
+    "2x10_100nm":{"receptors": 10, "distance_nm": 100, "walls": [[1681, 1686, 1688], [1687, 1691, 1694]]},
+    "2x10_200nm":{"receptors": 10, "distance_nm": 200, "walls": [[1681, 1686, 1688], [1272, 1285, 1907]]}
+  },
+  "glutamate_per_site": {
+    "1x10": [250, 500, 1000],
+    "1x20": [500, 1000, 2000],
+    "2x10_50nm": [250, 500, 1000],
+    "2x10_100nm": [250, 500, 1000],
+    "2x10_200nm": [250, 500, 1000]
+  }
+}

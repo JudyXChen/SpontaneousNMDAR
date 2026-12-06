@@ -90,7 +90,7 @@ Release_Site_6 = m.ReleaseSite(
     concentration = Bm_IC
 )
 
-if CONFIG['immobile_buffer'] == 'cytosol':
+if CONFIG['immobile_buffer'] != 'membrane':
     Release_Site_7 = m.ReleaseSite(
         name = 'Release_Site_7',
         complex = m.Complex('Bf'),

@@ -1,0 +1,7 @@
+{
+  "inputs": "model/calcium_track/snapshots/buffer_test_cytosolic_buffer_100ms",
+  "outputs": "results/calcium_track/clamped/buffer_test_200nm_1000glu/cytosolic_buffer_100ms",
+  "seeds": [1],
+  "workers": 1,
+  "notes": "200 nm, 1000 glutamate per site, clamped -67 mV, ER present, release at t=0, immobile cytosolic CBP, 100 ms."
+}

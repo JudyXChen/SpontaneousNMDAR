@@ -92,12 +92,21 @@ Release_Site_6 = m.ReleaseSite(
     concentration = Bm_IC
 )
 
-Release_Site_7 = m.ReleaseSite(
-    name = 'Release_Site_7',
-    complex = m.Complex('Bf', orientation = m.Orientation.UP),
-    region = Mushroom_dendrite_spine,
-    density = Bf_IC
-)
+if CONFIG.get('immobile_buffer', 'membrane') != 'membrane':
+    # Bartol et al. 2015 immobile CBP, in the cytoplasm outside the ER (as in calcium_track).
+    Release_Site_7 = m.ReleaseSite(
+        name = 'Release_Site_7',
+        complex = m.Complex('Bf'),
+        region = Mushroom_transparent - SA,
+        concentration = Bf_IC
+    )
+else:
+    Release_Site_7 = m.ReleaseSite(
+        name = 'Release_Site_7',
+        complex = m.Complex('Bf', orientation = m.Orientation.UP),
+        region = Mushroom_dendrite_spine,
+        density = Bf_IC
+    )
 
 VGCC_sites = [m.ReleaseSite(
     name=population + '_release',

@@ -9,6 +9,20 @@ import shutil
 
 COMMON = Path(__file__).resolve().parent
 MODEL_ROOT = COMMON.parent
+# Immobile calcium buffers. 'membrane' is the original surface Bf in background.bngl; the cytosolic
+# sets (kinetics, concentration and sources) are in immobile_buffers.json, shared with calcium_track.
+CYTOSOLIC_BUFFERS = {k: v for k, v in json.loads((COMMON / 'immobile_buffers.json').read_text()).items()
+                     if not k.startswith('_')}
+IMMOBILE_BUFFERS = ('membrane',) + tuple(CYTOSOLIC_BUFFERS)
+
+
+def cytosolic_buffer_edits(name):
+    """Line replacements in background.bngl that move Bf into the cytoplasm with the named kinetics."""
+    b = CYTOSOLIC_BUFFERS[name]
+    return (('    Ca2@IN + Bf <-> CaBf k_Ca_Bf_f, k_Ca_Bf_r', '    Ca2 + Bf <-> CaBf k_Ca_Bf_f, k_Ca_Bf_r'),
+            ('    k_Ca_Bf_f 1e6\n', f"    k_Ca_Bf_f {b['kon_per_M_per_s']:g}\n"),
+            ('    k_Ca_Bf_r 2\n', f"    k_Ca_Bf_r {b['koff_per_s']:g}\n"),
+            ('    Bf_IC 4791\n', f"    Bf_IC {b['concentration_M']:g}\n"))
 
 
 def read_json(path):
@@ -21,14 +35,40 @@ def load_condition(leaf, smoke=False):
     config['channel_protocol'] = read_json(leaf.parent / 'channels.json')
     config['condition'] = str(leaf.relative_to(MODEL_ROOT))
     validate(config)
-    if smoke:
-        config['production_timeline'] = {k: copy.deepcopy(config[k]) for k in
-                                         ('clusters', 'duration_s', 'waveform_start_s')}
-        config['duration_s'] = 0.0002
-        config['waveform_start_s'] = 0.0001
-        for cluster in config['clusters']:
-            cluster['release_time_s'] = 0.0001
-        config['smoke_note'] = 'Compressed 0.1 ms baseline + 0.1 ms response; not production baseline validation.'
+    return smoke_timeline(config) if smoke else config
+
+
+def suite_cases(suite_file):
+    """Expand a suite file (e.g. calcium_total/spont_cytosol.json) into {FAMILY/CASE: config}."""
+    suite_file = Path(suite_file).resolve()
+    suite = read_json(suite_file)
+    channels = read_json(suite_file.parent / suite['channels'])
+    cases = {}
+    for family, buffer in suite['buffers'].items():
+        for patch, glutamate in suite['glutamate_per_site'].items():
+            spec = suite['patches'][patch]
+            for g in glutamate:
+                case = f'{patch}_{g}g'
+                config = dict(copy.deepcopy(suite['parameters']), immobile_buffer=buffer,
+                              distance_nm=spec.get('distance_nm'), glutamate_z_um=suite['glutamate_z_um'],
+                              channel_protocol=copy.deepcopy(channels),
+                              condition=str((suite_file.parent / family / case).relative_to(MODEL_ROOT)),
+                              clusters=[dict(walls=w, receptors=spec['receptors'], population='sNMDAR',
+                                             glutamate=g, release_time_s=suite['release_time_s'])
+                                        for w in spec['walls']])
+                validate(config)
+                cases[f'{family}/{case}'] = config
+    return cases
+
+
+def smoke_timeline(config):
+    config['production_timeline'] = {k: copy.deepcopy(config[k]) for k in
+                                     ('clusters', 'duration_s', 'waveform_start_s')}
+    config['duration_s'] = 0.0002
+    config['waveform_start_s'] = 0.0001
+    for cluster in config['clusters']:
+        cluster['release_time_s'] = 0.0001
+    config['smoke_note'] = 'Compressed 0.1 ms baseline + 0.1 ms response; not production baseline validation.'
     validate(config)
     return config
 
@@ -72,10 +112,17 @@ def validate(config):
             raise ValueError('Release times must align with the timestep')
     if not 0 <= config['waveform_start_s'] < config['duration_s']:
         raise ValueError('Waveform start must be within the simulation')
+    if config.get('immobile_buffer', 'membrane') not in IMMOBILE_BUFFERS:
+        raise ValueError('immobile_buffer must be one of ' + ', '.join(IMMOBILE_BUFFERS))
 
 
 def render_bngl(config):
     text = (COMMON / 'background.bngl').read_text()
+    if config.get('immobile_buffer', 'membrane') != 'membrane':
+        for old, new in cytosolic_buffer_edits(config['immobile_buffer']):
+            if text.count(old) != 1:
+                raise ValueError('Cannot apply cytosolic buffer; expected one line: ' + old.strip())
+            text = text.replace(old, new)
     kinetics = read_json(COMMON / 'nmda_kinetics.json')
     molecules, rules = [], []
     for population in config['channel_protocol']['nmda']:

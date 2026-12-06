@@ -20,4 +20,4 @@ def verify_inputs(inputs):
 
 
 def repository():
-    return next(p for p in Path(__file__).resolve().parents if (p / 'scripts/plot_style.py').exists())
+    return next(p for p in Path(__file__).resolve().parents if (p / 'model/shared/build.py').exists())
