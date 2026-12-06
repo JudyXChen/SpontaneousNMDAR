@@ -1,5 +1,6 @@
 /archive/
 /dev/
+/doc/
 
 /results/*
 !/results/README.md
