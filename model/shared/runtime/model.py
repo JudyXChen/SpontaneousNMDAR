@@ -96,8 +96,8 @@ model.warnings.high_reaction_probability = m.WarningLevel.WARNING
 model.notifications.rxn_and_species_report = False
 model.notifications.rxn_probability_changed = True
 
-model.config.partition_dimension = 20
-model.config.subpartition_dimension = 0.1
+model.config.partition_dimension = 8.4
+model.config.subpartition_dimension = 0.04
 
 # ---- default configuration overrides ----
 

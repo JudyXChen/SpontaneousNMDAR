@@ -17,7 +17,7 @@ viz_output = m.VizOutput(
     mode = m.VizMode.ASCII,
     output_files_prefix = './viz_data/seed_' + str(SEED).zfill(5) + '/Scene',
     species_list = [m.Species('Ca2')] + [m.Species(p + '_0') for p in NMDAR_FLUX_RULES],
-    every_n_timesteps = 1000  # 0.1 ms at the default timestep
+    every_n_timesteps = 10000  # 1 ms at the default timestep
 )
 
 # ---- declaration of rxn rules defined in BNGL and used in counts ----
