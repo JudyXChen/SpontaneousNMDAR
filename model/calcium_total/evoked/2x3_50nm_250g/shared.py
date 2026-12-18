@@ -1,1 +1,0 @@
-../../../shared/legacy/shared.py

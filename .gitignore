@@ -3,8 +3,6 @@
 /doc/
 
 /results/*
-!/results/README.md
-model/**/snapshots/
 
 react_data/
 viz_data/
@@ -13,8 +11,14 @@ reports/
 *.dat
 *.log
 Scene.data_model*.json
+!/model/**/Scene.data_model.json
 data_layout.json*
 start_time.txt
+
+# CellBlender: scenes (rebuilt from Scene.data_model.json by model/tools/scenes.py blends), backups, export marker
+*.blend
+*.blend1
+*.main.mdl
 
 # Python, editor and macOS caches
 __pycache__/
