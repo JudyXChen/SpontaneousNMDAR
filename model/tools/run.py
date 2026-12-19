@@ -7,6 +7,9 @@
 The model is the condition's CellBlender export, <case>_files/mcell/output_data/ next to the
 .blend. RUN_DIR must not exist. It receives a copy of that export (model/), MCell's output
 (react_data/, viz_data/), simulation.log, run_settings.json, status.json and, on success, DONE.
+Every run also writes ryr_open.csv: each open RyR (RyR_O, any binding state) at every viz frame
+(10 us in calcium_track, 1 ms in calcium_total), with its MCell id and position; only a header if
+none opened. RyR_O is added to the viz output at launch, so RUN/model/ stays the scene export.
 calcium_track runs are then turned into voxel counts (spatial/, validation.json) and a clean
 Ca_A/Ca_B movie (blender_ca_only/); viz_data/ is deleted afterwards unless --keep-viz (about
 2.5 GB per 100 ms run). Needs MCELL_PATH and PYTHON (source run/runtime.sh).
@@ -26,13 +29,40 @@ REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 from paths import settings_from_data_model  # noqa: E402
 
-# Run the model in the run folder with an optional run-length override (MCell's own hook).
-LAUNCH = '''import runpy, sys
+# Run the model in the run folder with an optional run-length override (MCell's own hook), with
+# open RyRs added to the scene's viz output (MCell allows only one). MCell needs fully qualified
+# species: RyR_O in all 5 x 5 binding states.
+LAUNCH = '''import os, runpy, sys
 sys.path.insert(0, {model!r})
+sys.path.append(os.path.join(os.environ['MCELL_PATH'], 'lib'))
+import mcell as m
 import shared
-{override}sys.argv = ['model.py', '-seed', {seed!r}]
+{override}initialize = m.Model.initialize
+def initialize_with_open_ryrs(model):
+    for viz in model.viz_outputs:
+        viz.species_list = list(viz.species_list) + [
+            m.Species(f'RyR_O(a~{{a}},i~{{i}})') for a in range(5) for i in range(5)]
+    initialize(model)
+m.Model.initialize = initialize_with_open_ryrs
+sys.argv = ['model.py', '-seed', {seed!r}]
 runpy.run_path({model!r} + '/model.py', run_name='__main__')
 '''
+
+
+def collect_open_ryrs(run, seed, dt):
+    """Copy the open-RyR rows of every viz frame into ryr_open.csv; returns the number of rows."""
+    rows = 0
+    with (run / 'ryr_open.csv').open('w') as out:
+        out.write('iteration,time_s,species,id,x_um,y_um,z_um\n')
+        for frame in sorted((run / f'viz_data/seed_{seed:05d}').glob('Scene.ascii.*.dat')):
+            iteration = int(frame.name.split('.')[-2])
+            with frame.open() as lines:
+                for line in lines:
+                    if line.startswith('RyR_O'):
+                        name, ident, x, y, z = line.split()[:5]
+                        out.write(f'{iteration},{iteration * dt:.9g},"{name}",{ident},{x},{y},{z}\n')
+                        rows += 1
+    return rows
 
 
 def model_folder(condition):
@@ -90,6 +120,7 @@ def main():
         status['simulation_returncode'] = code
         if code:
             raise RuntimeError('MCell failed; see simulation.log')
+        status['ryr_open_rows'] = collect_open_ryrs(run, args.seed, settings['time_step_s'])
         if settings['model'] == 'calcium_track':
             status['state'] = 'analyzing'
             save()

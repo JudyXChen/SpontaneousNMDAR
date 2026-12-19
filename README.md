@@ -41,7 +41,7 @@ Blender 4.4.3 CellBlender install; elsewhere set `MCELL_PATH` and `PYTHON`.
 ```sh
 source run/runtime.sh
 bash run/run_spont_cytosol.sh --seeds "1 2 3" 12        # all calcium_total scenes (--smoke to test)
-bash run/run_track_cytosol.sh --jobs 10                  # step 3: calcium_track Bartol 2x10_200nm_500g 100 ms, seeds 1-20 (--smoke to test)
+bash run/run_track_cytosol.sh --jobs 10                  # step 3: calcium_track Bartol 2x10_200nm_1000g 100 ms, seeds 1-20 (--smoke to test)
 $PYTHON -B model/tools/batch.py --output results/calcium_track/my_test --seeds 1 2 3 --jobs 3 \
   model/calcium_track/clamped/cytosolic_buffer/2_clusters_200nm/2x10_200nm_250g.blend
 $PYTHON -B model/tools/run.py model/calcium_total/clamped/cytosolic_buffer/1_cluster/1x10_500g.blend \

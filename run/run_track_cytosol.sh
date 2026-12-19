@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Step 3: calcium_track (Ca labeled by cluster, Ca_A/Ca_B) at constant voltage (-67 mV, 1 mM Mg) with the
 # Bartol et al. 2015 immobile cytosolic buffer (78.7 uM), 100 ms, glutamate at t = 0, seeds 1-20.
-# Default condition: model/calcium_track/clamped/cytosolic_buffer/2_clusters_200nm/2x10_200nm_500g_100ms.blend;
+# Default condition: model/calcium_track/clamped/cytosolic_buffer/2_clusters_200nm/2x10_200nm_1000g_100ms.blend;
 # give other calcium_track .blend files as arguments to run those instead.
 # Output: results/calcium_track/clamped/track_cytosol/runs/CASE/seed_NNNNN. Each run is analyzed (spatial/,
 # validation.json, blender_ca_only/) and its viz_data (~2.5 GB) deleted unless --keep-viz. Finished runs
@@ -28,7 +28,7 @@ while [[ $# -gt 0 ]]; do
 done
 conditions=("$@")
 [[ ${#conditions[@]} -gt 0 ]] ||
-    conditions=(model/calcium_track/clamped/cytosolic_buffer/2_clusters_200nm/2x10_200nm_500g_100ms.blend)
+    conditions=(model/calcium_track/clamped/cytosolic_buffer/2_clusters_200nm/2x10_200nm_1000g_100ms.blend)
 out=results/calcium_track/clamped/track_cytosol/runs$suffix
 mkdir -p "$out"
 [[ -x /usr/bin/caffeinate ]] && keep_awake=(/usr/bin/caffeinate -i) || keep_awake=()
