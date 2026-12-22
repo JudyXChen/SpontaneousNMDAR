@@ -1,20 +1,15 @@
-"""Where a run's inputs live, and the run settings the calcium_track analysis needs."""
+"""Run settings, read from a CellBlender export, and where a run's position frames are."""
 import json
 from pathlib import Path
 
 
-def inputs_for(run):
-    """The frozen model a run was made from (run/model/), or an older run's recorded inputs."""
-    run = Path(run).resolve()
-    reference = run / 'input_reference.json'
-    if reference.exists():
-        return (run / json.loads(reference.read_text())['input_directory']).resolve()
-    return run
-
-
 def load_settings(run):
-    """run_settings.json, written by run.py from the condition's Scene.data_model.json."""
-    return json.loads((Path(run) / 'run_settings.json').read_text())
+    """Settings of a finished run: from its model/ export, with the length it actually ran (from react_data)."""
+    run = Path(run)
+    trace = next((run / 'react_data').glob('seed_*/*.dat'))
+    end_s = float(trace.read_text().split()[-2])
+    dt = settings_from_data_model(run / 'model')['time_step_s']
+    return settings_from_data_model(run / 'model', round(end_s / dt))
 
 
 def settings_from_data_model(model_dir, iterations=None):

@@ -3,9 +3,9 @@
 # Bartol et al. 2015 immobile cytosolic buffer (78.7 uM), 100 ms, glutamate at t = 0, seeds 1-20.
 # Default condition: model/calcium_track/clamped/cytosolic_buffer/2_clusters_200nm/2x10_200nm_1000g_100ms.blend;
 # give other calcium_track .blend files as arguments to run those instead.
-# Output: results/calcium_track/clamped/track_cytosol/runs/CASE/seed_NNNNN. Each run is analyzed (spatial/,
-# validation.json, blender_ca_only/) and its viz_data (~2.5 GB) deleted unless --keep-viz. Finished runs
-# (DONE) are skipped, so the same command resumes after an interruption.
+# Output: results/calcium_track/clamped/track_cytosol/runs/CASE/seed_NNNNN. Each run is checked and analyzed
+# (spatial/, blender_ca_only/) and its viz_data (~2.5 GB) deleted unless --keep-viz. Finished runs are
+# skipped, so the same command resumes after an interruption.
 # Usage: bash run/run_track_cytosol.sh [--smoke] [--seeds "1 2 3"] [--jobs 10] [--keep-viz] [CASE.blend ...]
 #   --smoke runs each condition for 0.2 ms into .../runs_smoke. Do this first on a new machine.
 # Elsewhere than this Mac, set MCELL_PATH and PYTHON first.

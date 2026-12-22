@@ -1,5 +1,10 @@
 """Validate a completed run and bin saved calcium positions into virtual voxels.
 
+Writes spatial/calcium_voxels.csv.gz: one row per (saved frame, 50 nm voxel, carrier) with a
+nonzero count. Voxel index = floor(world position in um / 0.05), origin at (0, 0, 0); negative
+indices are valid. A frame/voxel with no row holds no calcium. Frames are every viz step.
+Fails (AssertionError) if any check fails; prints a summary (entry, sinks, ER release) otherwise.
+
 Voxels are analysis bins, never MCell objects or diffusion barriers. Rows contain
 particle counts, not concentrations (boundary voxels have partial cytosolic volume).
 Both free and bound calcium are exported, with carrier identity retained.
@@ -12,7 +17,6 @@ import argparse
 from collections import Counter
 import csv
 import gzip
-import hashlib
 import json
 from pathlib import Path
 from paths import load_settings
@@ -90,15 +94,6 @@ def analyze(run, seed=1):
                 assert counts[name] == get(name)[iteration // 100], f'Viz/count mismatch: {path.name} {name}'
             for key, count in sorted(bins.items()):
                 writer.writerow([iteration, f'{iteration * dt:.9g}', *key, count])
-    metadata = dict(voxel_size_um=size, origin_um=[0,0,0], frame_interval_s=config['viz_every_n_timesteps']*dt,
-                    frames=len(files), coordinates='Inherited geometry world coordinates, micrometers.',
-                    extent='All recorded calcium in spine and attached dendrite; keep spatial coordinates to select an ROI.',
-                    missing_rows='Zero occupancy at the listed saved frame; frame list is explicit below.',
-                    frame_iterations=expected_iterations,
-                    quantities='Particle counts, not concentration; no correction for partial voxel cytosolic volume.',
-                    labels='A/B identify the NMDAR entry cluster, not the glutamate release site. Bound carriers hold one calcium each.',
-                    temporal_limit='Only saved instants are recoverable; no claim about paths between frames.')
-    (output / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     log = (run / 'simulation.log').read_text()
     warnings = [line for line in log.splitlines() if re.search('warning|missed|probability.*(?:exceed|greater)', line, re.I)]
     metrics = dict(validation='passed', duration_s=config['duration_s'], samples=len(expected_times),
@@ -112,7 +107,6 @@ def analyze(run, seed=1):
                    er=dict(peak_open_RyR=int(get('RyR_O').max()), peak_open_IP3R=int(get('IP3R_open').max()),
                            RyR_release=int(get('rxn_RyR_flux_f')[-1]), RyR_uptake=int(get('rxn_RyR_flux_r')[-1]),
                            IP3R_release=int(get('rxn_IP3R_flux')[-1])))
-    (run / 'validation.json').write_text(json.dumps(metrics, indent=2) + '\n')
     print(json.dumps(metrics, indent=2))
     return metrics
 

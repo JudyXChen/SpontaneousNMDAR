@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # calcium_total at constant voltage (-67 mV, 1 mM Mg) with the Bartol et al. 2015 immobile cytosolic
-# buffer (78.7 uM), 100 ms, glutamate at t = 0. Scenes: model/calcium_total/clamped/cytosolic_buffer/*/CASE.blend
+# buffer (78.7 uM), 100 ms, glutamate at t = 0. Scenes: model/calcium_total/*/CASE.blend
 #   1 vs 2 sites:     1x20_{500,1000,2000}g  vs  2x10_100nm_{250,500,1000}g (same total glutamate)
 #   cluster distance: 2x10_{50,100,200}nm_{250,500,1000}g  and  1x10_{250,500,1000}g
-# Output: results/calcium_total/spont_cytosol/runs/CASE/seed_NNNNN. Finished runs (DONE) are skipped,
+# Output: results/calcium_total/spont_cytosol/runs/CASE/seed_NNNNN. Finished runs are skipped,
 # so the same command resumes after an interruption.
 # Usage: bash run/run_spont_cytosol.sh [--smoke] [--seeds "1 2 3"] [JOBS, default 12]
 #   --smoke runs every condition for 0.2 ms into .../runs_smoke. Do this first on a new machine.
@@ -27,7 +27,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 jobs="${1:-12}"
-scenes=model/calcium_total/clamped/cytosolic_buffer
+scenes=model/calcium_total
 conditions=()
 # 1 vs 2 sites first, then the other distances.
 for g in 250 500 1000; do

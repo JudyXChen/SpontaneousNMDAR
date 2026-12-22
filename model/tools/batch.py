@@ -1,11 +1,11 @@
 """Run many (condition, seed) pairs, a fixed number at a time; rerunning resumes.
 
     python model/tools/batch.py --output results/calcium_total/spont_cytosol/runs \
-        --seeds 1 2 3 --jobs 12 model/calcium_total/clamped/cytosolic_buffer/*/*.blend
+        --seeds 1 2 3 --jobs 12 model/calcium_total/*/*.blend
 
-Each run goes to OUTPUT/<case>/seed_NNNNN, where <case> is the .blend name (see run.py). A run with DONE is
-skipped; an unfinished one is renamed to *.partial_<time> and started again. Order: for each
-seed, the conditions in the order given. Prints START / DONE / FAILED lines; exits 1 if any failed.
+Each run goes to OUTPUT/<case>/seed_NNNNN, where <case> is the .blend name (see run.py). A run that
+exists is complete and skipped; an unfinished one (seed_NNNNN.running) is deleted and started again.
+Order: for each seed, the conditions in the order given. Prints START / DONE / FAILED lines; exits 1 if any failed.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -13,8 +13,8 @@ from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
+import shutil
 import threading
-import time
 
 RUN = Path(__file__).resolve().with_name('run.py')
 
@@ -43,11 +43,12 @@ def main():
         condition, seed = job
         run = args.output.resolve() / condition.stem / f'seed_{seed:05d}'
         label = f'{condition.stem} seed {seed}'
-        if (run / 'DONE').exists():
+        if run.exists():  # run.py creates it only when the run is complete
             say(f'SKIP   {label}')
             return
-        if run.exists():
-            run.rename(run.with_name(f'{run.name}.partial_{int(time.time())}'))
+        unfinished = run.with_name(run.name + '.running')
+        if unfinished.exists():  # left by an interrupted run; cannot be resumed
+            shutil.rmtree(unfinished)
         run.parent.mkdir(parents=True, exist_ok=True)
         (run.parent / f'{run.name}.error.log').unlink(missing_ok=True)
         say(f'START  {label}')
@@ -56,10 +57,14 @@ def main():
         command += ['--keep-viz'] if args.keep_viz else []
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode:
-            (run.parent / f'{run.name}.error.log').write_text(result.stdout + result.stderr)
             with lock:
                 failed.append(label)
-            say(f'FAILED {label}; see {run}.error.log')
+            try:
+                (run.parent / f'{run.name}.error.log').write_text(result.stdout + result.stderr)
+                say(f'FAILED {label}; see {run}.error.log')
+            except OSError as error:  # e.g. disk full: still report, and keep the other runs going
+                say(f'FAILED {label}; could not write {run}.error.log ({error}); last output:\n'
+                    + (result.stdout + result.stderr)[-2000:])
         else:
             say(f'DONE   {label}')
 
