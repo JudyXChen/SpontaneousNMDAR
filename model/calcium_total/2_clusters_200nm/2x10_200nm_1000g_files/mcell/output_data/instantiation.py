@@ -109,7 +109,7 @@ glutamate_cluster_1 = m.ReleaseSite(
     name = 'glutamate_cluster_1',
     complex = m.Complex('glu'),
     shape = m.Shape.SPHERICAL,
-    location = (-0.050615607450405727, -8.74526840117244991e-03, 1.655),
+    location = (0.10038539104991484, -1.33945058203405491e-03, 1.661198),
     site_diameter = 0,
     number_to_release = n_glu_cluster_1
 )
@@ -118,7 +118,7 @@ glutamate_cluster_2 = m.ReleaseSite(
     name = 'glutamate_cluster_2',
     complex = m.Complex('glu'),
     shape = m.Shape.SPHERICAL,
-    location = (-0.035630613979366108, -0.20826608108149625, 1.655),
+    location = (-0.099919013265106355, 6.51474628183575533e-03, 1.660963),
     site_diameter = 0,
     number_to_release = n_glu_cluster_2
 )

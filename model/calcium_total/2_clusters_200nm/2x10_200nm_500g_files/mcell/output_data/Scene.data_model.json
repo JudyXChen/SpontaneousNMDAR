@@ -7197,9 +7197,9 @@
      "shape": "SPHERICAL",
      "orient": ";",
      "object_expr": "",
-     "location_x": "-0.050615607450405727",
-     "location_y": "-8.74526840117244991e-03",
-     "location_z": "1.655",
+     "location_x": "0.10038539104991484",
+     "location_y": "-1.33945058203405491e-03",
+     "location_z": "1.661198",
      "site_diameter": "0",
      "release_probability": "1",
      "quantity_type": "NUMBER_TO_RELEASE",
@@ -7216,9 +7216,9 @@
      "shape": "SPHERICAL",
      "orient": ";",
      "object_expr": "",
-     "location_x": "-0.035630613979366108",
-     "location_y": "-0.20826608108149625",
-     "location_z": "1.655",
+     "location_x": "-0.099919013265106355",
+     "location_y": "6.51474628183575533e-03",
+     "location_z": "1.660963",
      "site_diameter": "0",
      "release_probability": "1",
      "quantity_type": "NUMBER_TO_RELEASE",
@@ -7728,7 +7728,7 @@
    "data_model_version": "DM_2015_04_13_1700",
    "seed_list": [],
    "active_seed_index": 0,
-   "file_dir": "../../../../..",
+   "file_dir": "../../..",
    "file_num": 0,
    "file_name": "",
    "file_index": 959,
@@ -51345,17 +51345,17 @@
       {
        "name": "NMDAR_cluster_1",
        "include_elements": [
-        1681,
-        1686,
-        1688
+        1377,
+        1705,
+        1721
        ]
       },
       {
        "name": "NMDAR_cluster_2",
        "include_elements": [
-        1272,
-        1285,
-        1907
+        1384,
+        1712,
+        1719
        ]
       },
       {

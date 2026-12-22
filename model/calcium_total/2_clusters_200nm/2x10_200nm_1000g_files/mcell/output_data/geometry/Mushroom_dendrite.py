@@ -5668,7 +5668,7 @@ Mushroom_dendrite_wall_list = [
 ] # Mushroom_dendrite_wall_list
 
 Mushroom_dendrite_NMDAR_cluster_1_wall_indices = [
-    1681, 1686, 1688
+    1377, 1705, 1721
 ] #Mushroom_dendrite_NMDAR_cluster_1_wall_indices
 
 Mushroom_dendrite_NMDAR_cluster_1 = m.SurfaceRegion(
@@ -5677,7 +5677,7 @@ Mushroom_dendrite_NMDAR_cluster_1 = m.SurfaceRegion(
 )
 
 Mushroom_dendrite_NMDAR_cluster_2_wall_indices = [
-    1272, 1285, 1907
+    1384, 1712, 1719
 ] #Mushroom_dendrite_NMDAR_cluster_2_wall_indices
 
 Mushroom_dendrite_NMDAR_cluster_2 = m.SurfaceRegion(

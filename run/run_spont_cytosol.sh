@@ -7,7 +7,6 @@
 # so the same command resumes after an interruption.
 # Usage: bash run/run_spont_cytosol.sh [--smoke] [--seeds "1 2 3"] [JOBS, default 12]
 #   --smoke runs every condition for 0.2 ms into .../runs_smoke. Do this first on a new machine.
-# Elsewhere than this Mac, set MCELL_PATH and PYTHON first.
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo"
